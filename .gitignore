@@ -1,0 +1,35 @@
+# Byte-compiled / virtual environments (Python / FastAPI)
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars.json
+*secret*.tfvars
+tfplan
+crash.log
+.terraform.lock.hcl
+
+# Ansible
+*.retry
+vault_pass*
+
+# Docker & OS artifacts
+.DS_Store
+Thumbs.db
