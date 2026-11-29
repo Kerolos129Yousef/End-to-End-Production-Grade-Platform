@@ -22,6 +22,7 @@ id_rsa*
 *.tfstate.*
 *.tfvars.json
 *secret*.tfvars
+*.tfvars
 tfplan
 crash.log
 .terraform.lock.hcl
