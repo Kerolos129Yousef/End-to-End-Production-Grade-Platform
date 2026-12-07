@@ -1,0 +1,8 @@
+---
+app_name: platform-api
+app_env: dev
+app_version: "0.1.0"
+app_port: 8000
+app_image: "platform-api:0.1.0"
+build_from_source: true
+app_src_dest: "/opt/{{ app_name }}"

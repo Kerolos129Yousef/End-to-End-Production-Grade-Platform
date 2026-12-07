@@ -1,0 +1,8 @@
+---
+- name: Provision and deploy platform-api on target servers
+  hosts: app_servers
+  become: true
+
+  roles:
+    - role: docker
+    - role: platform_api
