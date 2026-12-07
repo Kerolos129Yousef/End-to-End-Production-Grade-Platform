@@ -45,7 +45,9 @@ jobs:
         run: pytest
 
       - name: Build Docker image (dry check)
-        run: docker build -t ${{secrets.DOCKERHUB_USERNAME}}/platform-api:ci:${{github.sha}} -t ${{secrets.DOCKERHUB_USERNAME}}/platform-api:latest .
+
+        run: docker build -t ${{secrets.DOCKERHUB_USERNAME}}/platform-api:${{github.sha}} -t ${{secrets.DOCKERHUB_USERNAME}}/platform-api:latest .
+
 
       - name: Scan Docker image with Trivy
         uses: aquasecurity/trivy-action@master
