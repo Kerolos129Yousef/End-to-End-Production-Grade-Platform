@@ -57,15 +57,44 @@ jobs:
           exit-code: "0"
           severity: "HIGH,CRITICAL"
 
-      - name: Log in to Docker hub
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' 
+      - name: Save Docker image artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p /tmp/docker-image
+          docker save \
+            ${{ secrets.DOCKERHUB_USERNAME }}/platform-api:${{ github.sha }} \
+            ${{ secrets.DOCKERHUB_USERNAME }}/platform-api:latest \
+            -o /tmp/docker-image/platform-api.tar
+
+      - name: Upload Docker image artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-api-image
+          path: /tmp/docker-image/platform-api.tar
+          retention-days: 1    
+  push-image:
+    needs: test-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+    
+      - name: Download Docker image artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: platform-api-image
+          path: /tmp/docker-image
+
+      - name: Load Docker image
+        run: docker load -i /tmp/docker-image/platform-api.tar
+
+      - name: Log in to Docker hub 
         uses: docker/login-action@v3
         with:
           username: ${{secrets.DOCKERHUB_USERNAME}}
           password: ${{secrets.DOCKERHUB_TOKEN}}
 
       - name: Push Docker image to Docker Hub
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           docker push ${{secrets.DOCKERHUB_USERNAME}}/platform-api:${{github.sha}}
           docker push ${{secrets.DOCKERHUB_USERNAME}}/platform-api:latest
