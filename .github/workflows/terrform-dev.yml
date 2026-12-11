@@ -82,7 +82,7 @@ jobs:
 
 
       - name: Terraform Init
-        uses: terraform init
+        run: terraform init
 
 
       - name: Terraform validate
