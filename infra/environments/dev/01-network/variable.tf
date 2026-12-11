@@ -13,7 +13,7 @@ variable "project_name" {
 variable "environment" {
   description = "Deployment environment (e.g., dev, prod)"
   type        = string
-  default = "dev"
+  default     = "dev"
 }
 
 variable "vpc_cidr" {
@@ -31,7 +31,7 @@ variable "public_subnet_cidrs" {
 variable "azs" {
   description = "availiability zones to span subnets across "
   type        = list(string)
-  default = [ "us-east-1a", "us-east-1b" ]
+  default     = ["us-east-1a", "us-east-1b"]
 
 }
 

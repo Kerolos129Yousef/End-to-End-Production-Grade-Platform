@@ -1,50 +1,50 @@
 locals {
   name_prefix = "${var.project_name}-${var.environment}"
   common_tags = merge(var.tags, {
-    Project  = var.project_name
+    Project     = var.project_name
     Environment = var.environment
-    ManagedBy = "terraform"
+    ManagedBy   = "terraform"
   })
 
 }
 
 resource "aws_vpc" "this" {
-  cidr_block =   var.vpc_cidr
-  enable_dns_support = true
+  cidr_block           = var.vpc_cidr
+  enable_dns_support   = true
   enable_dns_hostnames = true
-  tags = merge(local.common_tags,{
+  tags = merge(local.common_tags, {
 
     Name = "${local.name_prefix}-vpc"
-    
+
   })
 }
 
 resource "aws_internet_gateway" "this" {
 
-    vpc_id = aws_vpc.this.id
-    tags = merge(local.common_tags,{
-        Name = "${local.name_prefix}-igw"
-    })
-  
+  vpc_id = aws_vpc.this.id
+  tags = merge(local.common_tags, {
+    Name = "${local.name_prefix}-igw"
+  })
+
 }
 
 resource "aws_subnet" "public" {
 
   for_each = {
-    for idx, cidr in var.public_subnet_cidrs : tostring(idx) =>{
+    for idx, cidr in var.public_subnet_cidrs : tostring(idx) => {
 
-       cidr = cidr
-       az = var.azs[idx]
+      cidr = cidr
+      az   = var.azs[idx]
 
     }
   }
 
-  vpc_id = aws_vpc.this.id
-  cidr_block = each.value.cidr
-  availability_zone = each.value.az
+  vpc_id                  = aws_vpc.this.id
+  cidr_block              = each.value.cidr
+  availability_zone       = each.value.az
   map_public_ip_on_launch = true
 
-  tags = merge(local.common_tags , {
+  tags = merge(local.common_tags, {
     Name = "${local.name_prefix}-public-${each.key}"
     Tier = "public"
 
@@ -54,13 +54,13 @@ resource "aws_subnet" "public" {
 
 resource "aws_subnet" "private" {
   for_each = {
-    for idx, cidr in var.private_subnet_cidrs : tostring(idx) =>{
-        cidr = cidr
-        az = var.azs[idx]
+    for idx, cidr in var.private_subnet_cidrs : tostring(idx) => {
+      cidr = cidr
+      az   = var.azs[idx]
     }
   }
-  vpc_id = aws_vpc.this.id
-  cidr_block = each.value.cidr
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = each.value.cidr
   availability_zone = each.value.az
 
   tags = merge(local.common_tags, {
@@ -85,55 +85,55 @@ resource "aws_route_table" "public" {
 }
 
 resource "aws_route_table_association" "public" {
-    for_each = aws_subnet.public
-    route_table_id = aws_route_table.public.id
-    subnet_id = each.value.id
-  
+  for_each       = aws_subnet.public
+  route_table_id = aws_route_table.public.id
+  subnet_id      = each.value.id
+
 }
 
 resource "aws_eip" "nat" {
-    count = var.enable_nat_gateway ? 1 : 0
-    domain = "vpc"
-    tags = merge(local.common_tags, {
-        Name = "${local.name_prefix}-nat-eip"
-    })
+  count  = var.enable_nat_gateway ? 1 : 0
+  domain = "vpc"
+  tags = merge(local.common_tags, {
+    Name = "${local.name_prefix}-nat-eip"
+  })
 
 }
 
 resource "aws_nat_gateway" "this" {
-  count = var.enable_nat_gateway ? 1 : 0
+  count         = var.enable_nat_gateway ? 1 : 0
   allocation_id = aws_eip.nat[0].id
-  subnet_id = values(aws_subnet.public)[0].id
+  subnet_id     = values(aws_subnet.public)[0].id
 
-  tags = merge(local.common_tags , {
+  tags = merge(local.common_tags, {
 
     Name = "${local.name_prefix}-nat"
 
   })
 
-  depends_on = [ aws_internet_gateway.this ]
+  depends_on = [aws_internet_gateway.this]
 }
 
 
 resource "aws_route_table" "private" {
-    vpc_id = aws_vpc.this.id
+  vpc_id = aws_vpc.this.id
 
-    dynamic "route" {
-        for_each = var.enable_nat_gateway ? [1] : []
+  dynamic "route" {
+    for_each = var.enable_nat_gateway ? [1] : []
 
-        content {
-          cidr_block = "0.0.0.0/0"
-          nat_gateway_id = aws_nat_gateway.this.id
-        }
-
-        
-      
+    content {
+      cidr_block     = "0.0.0.0/0"
+      nat_gateway_id = aws_nat_gateway.this.id
     }
 
-    tags = merge(local.common_tags, {
-        Name = "${local.name_prefix}-private-rt"
-    })
-  
+
+
+  }
+
+  tags = merge(local.common_tags, {
+    Name = "${local.name_prefix}-private-rt"
+  })
+
 }
 
 resource "aws_route_table_association" "private" {

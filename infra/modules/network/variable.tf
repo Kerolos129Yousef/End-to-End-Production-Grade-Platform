@@ -1,48 +1,48 @@
 variable "project_name" {
-    description = "Prefix used for naming network resources"
-    type = string
-  
+  description = "Prefix used for naming network resources"
+  type        = string
+
 }
 
 variable "environment" {
-    description = "Deployment environment (e.g., dev, prod)"
-    type = string
-  
+  description = "Deployment environment (e.g., dev, prod)"
+  type        = string
+
 }
 
 variable "vpc_cidr" {
-    description = "cidr block for vpc"
-    type = string
+  description = "cidr block for vpc"
+  type        = string
 }
 
 
 variable "public_subnet_cidrs" {
-    description = "cidr blocks for public subnet"
-    type = list(string)
-  
+  description = "cidr blocks for public subnet"
+  type        = list(string)
+
 }
 
 variable "azs" {
-    description = "availiability zones to span subnets across "
-    type = list(string)
-  
+  description = "availiability zones to span subnets across "
+  type        = list(string)
+
 }
 
 variable "private_subnet_cidrs" {
-    description = "cidr blocks for private subnets"
-    type = list(string)
-  
+  description = "cidr blocks for private subnets"
+  type        = list(string)
+
 }
 
 variable "enable_nat_gateway" {
-    description = "whether to provision a nat gateway for a private subnet"
-    type = bool
-    default = false
+  description = "whether to provision a nat gateway for a private subnet"
+  type        = bool
+  default     = false
 }
 variable "tags" {
-    description = "Common tags applied to all resources"
-    type = map(string)
-    default = {}
-  
+  description = "Common tags applied to all resources"
+  type        = map(string)
+  default     = {}
+
 }
 

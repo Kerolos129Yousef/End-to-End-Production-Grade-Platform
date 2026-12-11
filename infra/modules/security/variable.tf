@@ -1,5 +1,5 @@
 variable "project_name" {
-  type = string
+  type        = string
   description = "prefix name is being put before the resources"
 }
 
