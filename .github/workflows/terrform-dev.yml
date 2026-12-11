@@ -1,4 +1,4 @@
-name: Terraform - Dev Layers-d
+name: Terraform - Dev Layers
 on: 
   pull_request:
     branches:
@@ -27,7 +27,7 @@ env:
   TF_VERSION: "1.6.0"
 
 jobs:
-  netwrok:
+  network:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -60,7 +60,7 @@ jobs:
         run: terraform apply -auto-approve tfplan 
 
   security:
-    needs: netwrok
+    needs: network
     runs-on: ubuntu-latest
     defaults:
       run:
