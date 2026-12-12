@@ -8,7 +8,8 @@ variable "project_name" {
 }
 
 variable "environment" {
-  type = string
+  type        = string
+  default     = "dev"
 }
 
 variable "allowed_ssh_cidrs" {
