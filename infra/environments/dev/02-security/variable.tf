@@ -1,5 +1,6 @@
 variable "aws_region" {
-  type = string
+  type    = string
+  default = "us-east-1"
 }
 
 variable "project_name" {
@@ -8,7 +9,8 @@ variable "project_name" {
 }
 
 variable "environment" {
-  type = string
+  type    = string
+  default = "dev"
 }
 
 variable "allowed_ssh_cidrs" {
